@@ -1,0 +1,6 @@
+Flask
+python-dotenv
+google-genai
+pypdf
+scikit-learn
+numpy

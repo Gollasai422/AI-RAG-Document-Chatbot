@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>AI RAG Document Chatbot</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<div class="background">
+
+    <div class="glow glow-one"></div>
+    <div class="glow glow-two"></div>
+    <div class="grid"></div>
+
+</div>
+
+
+<div class="app-shell">
+
+
+    <!-- ================================================= -->
+    <!-- SIDEBAR -->
+    <!-- ================================================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                ✦
+            </div>
+
+            <div>
+
+                <h1>
+                    RAG<span>AI</span>
+                </h1>
+
+                <p>
+                    Document Intelligence
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="sidebar-section">
+
+            <div class="section-title">
+                DOCUMENTS
+            </div>
+
+            <div
+                id="documentList"
+                class="document-list"
+            >
+
+                <div class="empty-documents">
+
+                    <div class="empty-icon">
+                        ◫
+                    </div>
+
+                    <span>
+                        No documents uploaded
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <button
+            class="clear-documents-btn"
+            id="clearDocuments"
+        >
+
+            <span>⌫</span>
+
+            Clear Documents
+
+        </button>
+
+
+        <div class="sidebar-footer">
+
+            <div class="status-dot"></div>
+
+            <span>
+                AI System Online
+            </span>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ================================================= -->
+    <!-- MAIN AREA -->
+    <!-- ================================================= -->
+
+    <main class="main">
+
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div>
+
+                <div class="eyebrow">
+                    AI DOCUMENT ASSISTANT
+                </div>
+
+                <h2>
+                    Ask your documents
+                </h2>
+
+                <p>
+                    Upload one or more PDFs and ask questions
+                    using intelligent document retrieval.
+                </p>
+
+            </div>
+
+
+            <div class="system-status">
+
+                <span class="pulse"></span>
+
+                <span>
+                    System Ready
+                </span>
+
+            </div>
+
+        </header>
+
+
+        <!-- ================================================= -->
+        <!-- UPLOAD AREA -->
+        <!-- ================================================= -->
+
+        <section
+            class="upload-card"
+            id="uploadCard"
+        >
+
+            <div class="upload-orb">
+
+                <div class="upload-icon">
+                    ↑
+                </div>
+
+            </div>
+
+
+            <div class="upload-content">
+
+                <h3>
+                    Upload your PDF
+                </h3>
+
+                <p>
+                    Drop a PDF here or select one from your computer.
+                </p>
+
+                <small>
+                    Multiple PDFs are supported • Maximum 20 MB each
+                </small>
+
+            </div>
+
+
+            <input
+                type="file"
+                id="pdfInput"
+                accept=".pdf,application/pdf"
+                hidden
+            >
+
+
+            <button
+                class="upload-button"
+                id="choosePdf"
+            >
+
+                <span>
+                    Choose PDF
+                </span>
+
+                <span class="button-arrow">
+                    →
+                </span>
+
+            </button>
+
+
+            <div
+                id="uploadProgress"
+                class="upload-progress hidden"
+            >
+
+                <div class="progress-spinner"></div>
+
+                <span>
+                    Processing and indexing document...
+                </span>
+
+            </div>
+
+
+            <div
+                id="uploadStatus"
+                class="upload-status"
+            ></div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- PDF INFORMATION -->
+        <!-- ================================================= -->
+
+        <section
+            id="pdfInfo"
+            class="pdf-info-card hidden"
+        >
+
+            <div class="pdf-info-header">
+
+                <div>
+
+                    <span class="mini-label">
+                        ACTIVE DOCUMENTS
+                    </span>
+
+                    <h3>
+                        Document Information
+                    </h3>
+
+                </div>
+
+                <div class="indexed-badge">
+                    ● Indexed
+                </div>
+
+            </div>
+
+
+            <div
+                id="pdfInfoContent"
+                class="pdf-info-grid"
+            ></div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- CHAT -->
+        <!-- ================================================= -->
+
+        <section class="chat-card">
+
+            <div class="chat-header">
+
+                <div class="chat-title">
+
+                    <div class="ai-avatar">
+                        ✦
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Document AI
+                        </h3>
+
+                        <span>
+                            Retrieval augmented generation
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    class="clear-chat"
+                    id="clearChat"
+                    title="Clear conversation"
+                >
+
+                    ↻
+
+                </button>
+
+            </div>
+
+
+            <div
+                id="chatMessages"
+                class="chat-messages"
+            >
+
+                <div class="welcome-message">
+
+                    <div class="welcome-icon">
+                        ✦
+                    </div>
+
+                    <h3>
+                        Your documents are ready to talk.
+                    </h3>
+
+                    <p>
+                        Upload a PDF and ask anything about
+                        its contents. The AI will retrieve
+                        relevant sections and provide
+                        page-based sources.
+                    </p>
+
+
+                    <div class="example-questions">
+
+                        <button
+                            class="example-btn"
+                            data-question="What is this document about?"
+                        >
+                            What is this document about?
+                        </button>
+
+                        <button
+                            class="example-btn"
+                            data-question="Summarize the main topics."
+                        >
+                            Summarize the main topics
+                        </button>
+
+                        <button
+                            class="example-btn"
+                            data-question="What are the important definitions?"
+                        >
+                            Important definitions
+                        </button>
+
+                        <button
+                            class="example-btn"
+                            data-question="List the key points from the document."
+                        >
+                            List key points
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- QUESTION INPUT -->
+            <!-- ================================================= -->
+
+            <div class="input-area">
+
+                <div class="input-wrapper">
+
+                    <textarea
+                        id="questionInput"
+                        rows="1"
+                        placeholder="Upload a PDF to start asking questions..."
+                        disabled
+                    ></textarea>
+
+
+                    <button
+                        id="askButton"
+                        class="ask-button"
+                        disabled
+                    >
+
+                        <span class="send-icon">
+                            ↑
+                        </span>
+
+                    </button>
+
+                </div>
+
+
+                <div class="input-hint">
+
+                    <span>
+                        Press Enter to send
+                    </span>
+
+                    <span>
+                        AI answers are grounded in your documents
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+
+// ============================================================
+// ELEMENTS
+// ============================================================
+
+const pdfInput =
+    document.getElementById("pdfInput");
+
+const choosePdf =
+    document.getElementById("choosePdf");
+
+const uploadCard =
+    document.getElementById("uploadCard");
+
+const uploadProgress =
+    document.getElementById("uploadProgress");
+
+const uploadStatus =
+    document.getElementById("uploadStatus");
+
+const questionInput =
+    document.getElementById("questionInput");
+
+const askButton =
+    document.getElementById("askButton");
+
+const chatMessages =
+    document.getElementById("chatMessages");
+
+const pdfInfo =
+    document.getElementById("pdfInfo");
+
+const pdfInfoContent =
+    document.getElementById("pdfInfoContent");
+
+const documentList =
+    document.getElementById("documentList");
+
+const clearChat =
+    document.getElementById("clearChat");
+
+const clearDocuments =
+    document.getElementById("clearDocuments");
+
+
+// ============================================================
+// CHOOSE PDF
+// ============================================================
+
+choosePdf.addEventListener(
+    "click",
+    () => {
+
+        pdfInput.click();
+
+    }
+);
+
+
+// ============================================================
+// FILE SELECTED
+// ============================================================
+
+pdfInput.addEventListener(
+    "change",
+    () => {
+
+        if (!pdfInput.files.length) {
+            return;
+        }
+
+        uploadPDF(
+            pdfInput.files[0]
+        );
+
+    }
+);
+
+
+// ============================================================
+// UPLOAD PDF
+// ============================================================
+
+async function uploadPDF(file) {
+
+    if (
+        file.type !== "application/pdf" &&
+        !file.name.toLowerCase().endsWith(".pdf")
+    ) {
+
+        showUploadStatus(
+            "Please select a PDF file.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    const maxSize =
+        20 * 1024 * 1024;
+
+
+    if (file.size > maxSize) {
+
+        showUploadStatus(
+            "File is larger than 20 MB.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    uploadProgress.classList.remove(
+        "hidden"
+    );
+
+    uploadStatus.innerHTML = "";
+
+    uploadCard.classList.add(
+        "processing"
+    );
+
+
+    const formData =
+        new FormData();
+
+    formData.append(
+        "file",
+        file
+    );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/upload",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!data.success) {
+
+            showUploadStatus(
+                data.error ||
+                "Upload failed.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        showUploadStatus(
+            `✓ ${data.filename} indexed successfully`,
+            "success"
+        );
+
+
+        questionInput.disabled = false;
+
+        askButton.disabled = false;
+
+        questionInput.placeholder =
+            "Ask a question about your documents...";
+
+
+        loadDocumentInfo();
+
+
+        addSystemMessage(
+            `Document "${data.filename}" is ready. You can now ask questions.`
+        );
+
+
+    } catch (error) {
+
+        showUploadStatus(
+            "Could not connect to the server.",
+            "error"
+        );
+
+    } finally {
+
+        uploadProgress.classList.add(
+            "hidden"
+        );
+
+        uploadCard.classList.remove(
+            "processing"
+        );
+
+        pdfInput.value = "";
+
+    }
+
+}
+
+
+// ============================================================
+// UPLOAD STATUS
+// ============================================================
+
+function showUploadStatus(
+    message,
+    type
+) {
+
+    uploadStatus.innerHTML =
+        `<span class="${type}">
+            ${escapeHtml(message)}
+        </span>`;
+
+}
+
+
+// ============================================================
+// ASK QUESTION
+// ============================================================
+
+async function askQuestion() {
+
+    const question =
+        questionInput.value.trim();
+
+
+    if (!question) {
+        return;
+    }
+
+
+    if (askButton.disabled) {
+        return;
+    }
+
+
+    addUserMessage(
+        question
+    );
+
+
+    questionInput.value = "";
+
+    questionInput.style.height =
+        "auto";
+
+
+    askButton.disabled = true;
+
+    questionInput.disabled = true;
+
+
+    const loadingId =
+        addLoadingMessage();
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/ask",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+                    body: JSON.stringify({
+                        question: question
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        removeLoadingMessage(
+            loadingId
+        );
+
+
+        if (!data.success) {
+
+            addAIMessage(
+                data.error ||
+                "Something went wrong."
+            );
+
+            return;
+        }
+
+
+        addAIMessage(
+            data.answer,
+            data.sources,
+            data.response_time
+        );
+
+
+    } catch (error) {
+
+        removeLoadingMessage(
+            loadingId
+        );
+
+
+        addAIMessage(
+            "I could not connect to the AI server. Please try again."
+        );
+
+    } finally {
+
+        askButton.disabled = false;
+
+        questionInput.disabled = false;
+
+        questionInput.focus();
+
+    }
+
+}
+
+
+// ============================================================
+// ASK BUTTON
+// ============================================================
+
+askButton.addEventListener(
+    "click",
+    askQuestion
+);
+
+
+// ============================================================
+// ENTER KEY
+// ============================================================
+
+questionInput.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey
+        ) {
+
+            event.preventDefault();
+
+            askQuestion();
+
+        }
+
+    }
+);
+
+
+// ============================================================
+// TEXTAREA AUTO HEIGHT
+// ============================================================
+
+questionInput.addEventListener(
+    "input",
+    function() {
+
+        this.style.height =
+            "auto";
+
+        this.style.height =
+            Math.min(
+                this.scrollHeight,
+                140
+            ) + "px";
+
+    }
+);
+
+
+// ============================================================
+// USER MESSAGE
+// ============================================================
+
+function addUserMessage(
+    message
+) {
+
+    const wrapper =
+        document.createElement(
+            "div"
+        );
+
+    wrapper.className =
+        "message-row user-row";
+
+
+    const time =
+        getCurrentTime();
+
+
+    wrapper.innerHTML = `
+
+        <div class="message user-message">
+
+            <div class="message-text">
+                ${escapeHtml(message)}
+            </div>
+
+            <div class="message-time">
+                ${time}
+            </div>
+
+        </div>
+
+        <div class="user-avatar">
+            U
+        </div>
+
+    `;
+
+
+    chatMessages.appendChild(
+        wrapper
+    );
+
+
+    scrollChat();
+
+}
+
+
+// ============================================================
+// AI MESSAGE
+// ============================================================
+
+function addAIMessage(
+    answer,
+    sources = [],
+    responseTime = null
+) {
+
+    const wrapper =
+        document.createElement(
+            "div"
+        );
+
+    wrapper.className =
+        "message-row ai-row";
+
+
+    let sourceHTML = "";
+
+
+    if (
+        sources &&
+        sources.length > 0
+    ) {
+
+        sourceHTML = `
+
+            <div class="sources-box">
+
+                <div class="sources-title">
+
+                    <span>◈</span>
+
+                    Sources from your documents
+
+                </div>
+
+                <div class="sources-list">
+
+                    ${sources.map(
+                        source => `
+
+                        <div class="source-item">
+
+                            <div class="source-top">
+
+                                <span class="source-file">
+                                    ${escapeHtml(source.filename)}
+                                </span>
+
+                                <span class="page-badge">
+                                    Page ${source.page}
+                                </span>
+
+                            </div>
+
+                            <div class="source-snippet">
+
+                                ${escapeHtml(
+                                    source.snippet
+                                )}
+
+                            </div>
+
+                        </div>
+
+                    `
+                    ).join("")}
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    const time =
+        getCurrentTime();
+
+
+    const speedHTML =
+        responseTime
+            ? `<span>• ${responseTime}s</span>`
+            : "";
+
+
+    wrapper.innerHTML = `
+
+        <div class="ai-avatar message-avatar">
+            ✦
+        </div>
+
+        <div class="message ai-message">
+
+            <div class="message-label">
+                Document AI
+            </div>
+
+            <div class="message-text ai-answer">
+                ${formatAnswer(answer)}
+            </div>
+
+            ${sourceHTML}
+
+            <div class="message-time">
+                ${time}
+                ${speedHTML}
+            </div>
+
+        </div>
+
+    `;
+
+
+    chatMessages.appendChild(
+        wrapper
+    );
+
+
+    scrollChat();
+
+}
+
+
+// ============================================================
+// SYSTEM MESSAGE
+// ============================================================
+
+function addSystemMessage(
+    message
+) {
+
+    const wrapper =
+        document.createElement(
+            "div"
+        );
+
+    wrapper.className =
+        "system-message";
+
+
+    wrapper.innerHTML = `
+        <span>✦</span>
+        ${escapeHtml(message)}
+    `;
+
+
+    chatMessages.appendChild(
+        wrapper
+    );
+
+
+    scrollChat();
+
+}
+
+
+// ============================================================
+// LOADING MESSAGE
+// ============================================================
+
+function addLoadingMessage() {
+
+    const id =
+        "loading-" +
+        Date.now();
+
+
+    const wrapper =
+        document.createElement(
+            "div"
+        );
+
+    wrapper.id =
+        id;
+
+    wrapper.className =
+        "message-row ai-row";
+
+
+    wrapper.innerHTML = `
+
+        <div class="ai-avatar message-avatar">
+            ✦
+        </div>
+
+        <div class="message ai-message loading-message">
+
+            <div class="typing">
+
+                <span></span>
+                <span></span>
+                <span></span>
+
+                <label>
+                    Searching your documents...
+                </label>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    chatMessages.appendChild(
+        wrapper
+    );
+
+
+    scrollChat();
+
+
+    return id;
+
+}
+
+
+// ============================================================
+// REMOVE LOADING
+// ============================================================
+
+function removeLoadingMessage(
+    id
+) {
+
+    const element =
+        document.getElementById(
+            id
+        );
+
+
+    if (element) {
+
+        element.remove();
+
+    }
+
+}
+
+
+// ============================================================
+// CLEAR CHAT
+// ============================================================
+
+clearChat.addEventListener(
+    "click",
+    () => {
+
+        chatMessages.innerHTML = `
+
+            <div class="welcome-message">
+
+                <div class="welcome-icon">
+                    ✦
+                </div>
+
+                <h3>
+                    Conversation cleared.
+                </h3>
+
+                <p>
+                    Ask a new question about your documents.
+                </p>
+
+            </div>
+
+        `;
+
+    }
+);
+
+
+// ============================================================
+// CLEAR DOCUMENTS
+// ============================================================
+
+clearDocuments.addEventListener(
+    "click",
+    async () => {
+
+        const confirmed =
+            confirm(
+                "Clear all uploaded documents?"
+            );
+
+
+        if (!confirmed) {
+            return;
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/clear-documents",
+                    {
+                        method: "POST"
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (data.success) {
+
+                questionInput.disabled = true;
+
+                askButton.disabled = true;
+
+                questionInput.placeholder =
+                    "Upload a PDF to start asking questions...";
+
+
+                pdfInfo.classList.add(
+                    "hidden"
+                );
+
+
+                documentList.innerHTML = `
+
+                    <div class="empty-documents">
+
+                        <div class="empty-icon">
+                            ◫
+                        </div>
+
+                        <span>
+                            No documents uploaded
+                        </span>
+
+                    </div>
+
+                `;
+
+
+                addSystemMessage(
+                    "All documents have been removed."
+                );
+
+            }
+
+        } catch (error) {
+
+            alert(
+                "Could not clear documents."
+            );
+
+        }
+
+    }
+);
+
+
+// ============================================================
+// LOAD DOCUMENT INFORMATION
+// ============================================================
+
+async function loadDocumentInfo() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/document-info"
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!data.success) {
+            return;
+        }
+
+
+        if (
+            !data.files ||
+            data.files.length === 0
+        ) {
+
+            pdfInfo.classList.add(
+                "hidden"
+            );
+
+            return;
+
+        }
+
+
+        pdfInfo.classList.remove(
+            "hidden"
+        );
+
+
+        pdfInfoContent.innerHTML =
+            data.files.map(
+                file => `
+
+                <div class="pdf-stat">
+
+                    <span class="stat-icon">
+                        PDF
+                    </span>
+
+                    <div>
+
+                        <span class="stat-label">
+                            File
+                        </span>
+
+                        <strong>
+                            ${escapeHtml(
+                                file.filename
+                            )}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pdf-stat">
+
+                    <span class="stat-icon">
+                        ◫
+                    </span>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Pages
+                        </span>
+
+                        <strong>
+                            ${file.pages}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pdf-stat">
+
+                    <span class="stat-icon">
+                        #
+                    </span>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Chunks
+                        </span>
+
+                        <strong>
+                            ${file.chunks}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pdf-stat">
+
+                    <span class="stat-icon">
+                        MB
+                    </span>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Size
+                        </span>
+
+                        <strong>
+                            ${file.size}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            `
+            ).join("");
+
+
+        documentList.innerHTML =
+            data.files.map(
+                file => `
+
+                <div class="document-item">
+
+                    <div class="document-file-icon">
+                        PDF
+                    </div>
+
+                    <div class="document-details">
+
+                        <strong>
+                            ${escapeHtml(
+                                file.filename
+                            )}
+                        </strong>
+
+                        <span>
+                            ${file.pages} pages
+                            • ${file.chunks} chunks
+                        </span>
+
+                    </div>
+
+                    <div class="document-check">
+                        ✓
+                    </div>
+
+                </div>
+
+            `
+            ).join("");
+
+
+    } catch (error) {
+
+        console.log(
+            "Document information unavailable."
+        );
+
+    }
+
+}
+
+
+// ============================================================
+// EXAMPLE QUESTIONS
+// ============================================================
+
+document.addEventListener(
+    "click",
+    function(event) {
+
+        const button =
+            event.target.closest(
+                ".example-btn"
+            );
+
+
+        if (!button) {
+            return;
+        }
+
+
+        const question =
+            button.dataset.question;
+
+
+        if (!questionInput.disabled) {
+
+            questionInput.value =
+                question;
+
+            questionInput.focus();
+
+        }
+
+    }
+);
+
+
+// ============================================================
+// FORMAT ANSWER
+// ============================================================
+
+function formatAnswer(
+    text
+) {
+
+    let safe =
+        escapeHtml(text);
+
+
+    safe = safe.replace(
+        /\*\*(.*?)\*\*/g,
+        "<strong>$1</strong>"
+    );
+
+
+    safe = safe.replace(
+        /^### (.*)$/gm,
+        "<h4>$1</h4>"
+    );
+
+
+    safe = safe.replace(
+        /^## (.*)$/gm,
+        "<h3>$1</h3>"
+    );
+
+
+    safe = safe.replace(
+        /\n/g,
+        "<br>"
+    );
+
+
+    return safe;
+
+}
+
+
+// ============================================================
+// ESCAPE HTML
+// ============================================================
+
+function escapeHtml(
+    text
+) {
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+    div.textContent =
+        text;
+
+    return div.innerHTML;
+
+}
+
+
+// ============================================================
+// CURRENT TIME
+// ============================================================
+
+function getCurrentTime() {
+
+    return new Date().toLocaleTimeString(
+        [],
+        {
+            hour: "2-digit",
+            minute: "2-digit"
+        }
+    );
+
+}
+
+
+// ============================================================
+// SCROLL CHAT
+// ============================================================
+
+function scrollChat() {
+
+    setTimeout(
+        () => {
+
+            chatMessages.scrollTo(
+                {
+                    top:
+                        chatMessages.scrollHeight,
+                    behavior:
+                        "smooth"
+                }
+            );
+
+        },
+        50
+    );
+
+}
+
+
+// ============================================================
+// INITIAL DOCUMENT LOAD
+// ============================================================
+
+loadDocumentInfo();
+
+
+</script>
+
+</body>
+
+</html>
